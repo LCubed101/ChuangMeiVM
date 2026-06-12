@@ -1,0 +1,2351 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>创美社区志愿者管理系统</title>
+  <style>
+    :root {
+      --bg: #f5f7fb;
+      --card: #ffffff;
+      --line: #dde4f0;
+      --text: #1f2a44;
+      --muted: #6d7892;
+      --brand: #4a67ff;
+      --brand-soft: #eef1ff;
+      --ok: #1b9c5a;
+      --ok-soft: #e8f7ef;
+      --warn: #d97706;
+      --danger: #d64545;
+      --shadow: 0 12px 32px rgba(31, 42, 68, 0.08);
+      --radius: 20px;
+      --font-scale: 1.08;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+        "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      background:
+        linear-gradient(rgba(245, 248, 255, 0.84), rgba(245, 248, 255, 0.88)),
+        url("创美社区志愿者签到系统背景图设计方案.png") center / cover fixed no-repeat;
+      color: var(--text);
+      font-size: calc(16px * var(--font-scale));
+    }
+
+    .app-shell {
+      max-width: 430px;
+      min-height: 100vh;
+      margin: 0 auto;
+      padding: 18px 16px 96px;
+      position: relative;
+    }
+
+    .hero {
+      background: linear-gradient(135deg, rgba(87, 113, 255, 0.92), rgba(106, 139, 255, 0.92));
+      border-radius: 24px;
+      padding: 20px;
+      color: #fff;
+      box-shadow: var(--shadow);
+    }
+
+    .hero h1 {
+      margin: 0;
+      font-size: calc(28px * var(--font-scale));
+      line-height: 1.2;
+    }
+
+    .hero p {
+      margin: 8px 0 0;
+      font-size: calc(14px * var(--font-scale));
+      line-height: 1.5;
+      opacity: 0.92;
+    }
+
+    .hero-meta {
+      margin-top: 16px;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 999px;
+      padding: 8px 12px;
+      font-size: calc(13px * var(--font-scale));
+    }
+
+    .font-controls {
+      margin-top: 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .font-title {
+      font-size: calc(13px * var(--font-scale));
+      opacity: 0.94;
+    }
+
+    .font-group {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .font-btn {
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      background: rgba(255, 255, 255, 0.14);
+      color: #fff;
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: calc(14px * var(--font-scale));
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .font-btn.active {
+      background: #fff;
+      color: var(--brand);
+    }
+
+    .card .font-controls {
+      margin-top: 0;
+      justify-content: space-between;
+    }
+
+    .card .font-title {
+      color: var(--text);
+      opacity: 1;
+      font-weight: 700;
+    }
+
+    .card .font-btn {
+      border: 1px solid var(--line);
+      background: #f2f5fb;
+      color: var(--text);
+    }
+
+    .card .font-btn.active {
+      background: var(--brand);
+      color: #fff;
+      border-color: var(--brand);
+    }
+
+    .section {
+      display: none;
+      margin-top: 16px;
+    }
+
+    .section.active {
+      display: block;
+    }
+
+    .card {
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+    }
+
+    .card h2,
+    .card h3 {
+      margin: 0 0 10px;
+    }
+
+    .subtle {
+      color: var(--muted);
+      font-size: calc(14px * var(--font-scale));
+      line-height: 1.5;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .stat {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 18px;
+      padding: 12px;
+      min-height: 90px;
+    }
+
+    .stat-value {
+      font-size: calc(24px * var(--font-scale));
+      font-weight: 700;
+      margin-top: 10px;
+    }
+
+    .activity-list,
+    .wall-list,
+    .ranking-list,
+    .mall-list,
+    .people-list,
+    .export-list {
+      display: grid;
+      gap: 12px;
+    }
+
+    .mall-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .activity-item {
+      border: 2px solid transparent;
+      transition: 0.2s ease;
+      cursor: pointer;
+    }
+
+    .activity-item.active {
+      border-color: var(--brand);
+      background: var(--brand-soft);
+    }
+
+    .activity-top,
+    .person-row,
+    .ranking-row,
+    .wall-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .label {
+      display: inline-block;
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: calc(12px * var(--font-scale));
+      background: #f1f3f8;
+      color: var(--muted);
+    }
+
+    .label.ok {
+      background: var(--ok-soft);
+      color: var(--ok);
+    }
+
+    .button,
+    .name-btn {
+      width: 100%;
+      border: none;
+      border-radius: 18px;
+      font-size: calc(16px * var(--font-scale));
+      font-weight: 700;
+      padding: 16px;
+      cursor: pointer;
+      transition: 0.2s ease;
+    }
+
+    .button {
+      background: var(--brand);
+      color: #fff;
+      box-shadow: 0 12px 24px rgba(74, 103, 255, 0.24);
+    }
+
+    .button.secondary {
+      background: #f2f5fb;
+      color: var(--text);
+      box-shadow: none;
+      border: 1px solid var(--line);
+    }
+
+    .button.success {
+      background: var(--ok);
+      box-shadow: 0 12px 24px rgba(27, 156, 90, 0.24);
+    }
+
+    .button.compact {
+      width: auto;
+      padding: 12px 14px;
+      border-radius: 14px;
+      font-size: calc(14px * var(--font-scale));
+    }
+
+    .button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .button-row {
+      display: grid;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .toolbar-actions,
+    .activity-actions {
+      display: grid;
+      gap: 10px;
+    }
+
+    .section-head-inline {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 10px;
+    }
+
+    .section-head-inline h2 {
+      margin: 0;
+      flex: 1;
+    }
+
+    .section-side-info {
+      flex: none;
+      text-align: right;
+    }
+
+    .info-value {
+      color: var(--text);
+      font-size: calc(15px * var(--font-scale));
+      font-weight: 700;
+      text-align: right;
+    }
+
+    .info-date {
+      color: var(--muted);
+      font-size: calc(13px * var(--font-scale));
+      margin-top: 6px;
+    }
+
+    .name-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .custom-name-box {
+      margin-top: 12px;
+      padding: 14px;
+      border-radius: 18px;
+      border: 1px solid var(--line);
+      background: #f8faff;
+    }
+
+    .inline-form {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .text-input {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 14px 16px;
+      font-size: calc(16px * var(--font-scale));
+      color: var(--text);
+      background: #fff;
+    }
+
+    .text-input:focus {
+      outline: 2px solid rgba(74, 103, 255, 0.18);
+      border-color: var(--brand);
+    }
+
+    .name-btn {
+      background: #fff;
+      color: var(--text);
+      border: 2px solid var(--line);
+      min-height: 72px;
+      padding: 12px 8px;
+      font-size: calc(18px * var(--font-scale));
+    }
+
+    .name-btn.selected {
+      border-color: var(--brand);
+      background: var(--brand-soft);
+      color: var(--brand);
+    }
+
+    .name-btn.signed {
+      border-color: #b8dfc8;
+      background: var(--ok-soft);
+      color: var(--ok);
+    }
+
+    .check-card {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 14px;
+      margin-top: 14px;
+      border-radius: 18px;
+      background: #f6f8fc;
+      border: 1px solid var(--line);
+    }
+
+    .check-card input {
+      width: 26px;
+      height: 26px;
+      accent-color: var(--ok);
+      flex: none;
+    }
+
+    .check-title {
+      font-size: calc(17px * var(--font-scale));
+      font-weight: 700;
+    }
+
+    .check-desc {
+      font-size: calc(13px * var(--font-scale));
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .wall-photo {
+      width: 72px;
+      height: 72px;
+      border-radius: 18px;
+      object-fit: cover;
+      background: #edf1f7;
+      flex: none;
+    }
+
+    .wall-photo.placeholder {
+      display: grid;
+      place-items: center;
+      color: var(--muted);
+      font-size: calc(12px * var(--font-scale));
+      font-weight: 700;
+    }
+
+    .wall-side {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 8px;
+      flex: none;
+    }
+
+    .mini-btn {
+      border: 1px solid #f1c6c6;
+      background: #fff3f3;
+      color: #c44a4a;
+      border-radius: 999px;
+      padding: 8px 12px;
+      font-size: calc(12px * var(--font-scale));
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .wall-name {
+      font-size: calc(18px * var(--font-scale));
+      font-weight: 700;
+    }
+
+    .medal {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: calc(18px * var(--font-scale));
+      background: #edf1f7;
+    }
+
+    .medal.gold {
+      background: #fff4cc;
+    }
+
+    .medal.silver {
+      background: #edf1f7;
+    }
+
+    .medal.bronze {
+      background: #ffe9d9;
+    }
+
+    .empty {
+      text-align: center;
+      padding: 28px 16px;
+      color: var(--muted);
+      font-size: calc(15px * var(--font-scale));
+      line-height: 1.6;
+    }
+
+    .tabbar {
+      position: fixed;
+      left: 50%;
+      bottom: 12px;
+      transform: translateX(-50%);
+      width: min(430px, calc(100vw - 16px));
+      background: rgba(255, 255, 255, 0.94);
+      border: 1px solid rgba(221, 228, 240, 0.95);
+      border-radius: 24px;
+      box-shadow: 0 12px 36px rgba(31, 42, 68, 0.14);
+      padding: 8px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      backdrop-filter: blur(18px);
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      border-radius: 18px;
+      color: var(--muted);
+      padding: 10px 6px;
+      font-size: calc(12px * var(--font-scale));
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: var(--brand-soft);
+      color: var(--brand);
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      top: 18px;
+      transform: translateX(-50%) translateY(-120%);
+      background: rgba(31, 42, 68, 0.92);
+      color: #fff;
+      padding: 12px 16px;
+      border-radius: 999px;
+      font-size: calc(14px * var(--font-scale));
+      transition: 0.25s ease;
+      z-index: 20;
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(31, 42, 68, 0.42);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 16px;
+      z-index: 40;
+    }
+
+    .modal-backdrop.show {
+      display: flex;
+    }
+
+    .modal-sheet {
+      width: min(430px, 100%);
+      background: rgba(255, 255, 255, 0.98);
+      border: 1px solid var(--line);
+      border-radius: 28px;
+      box-shadow: 0 18px 48px rgba(31, 42, 68, 0.2);
+      padding: 18px;
+    }
+
+    .form-grid {
+      display: grid;
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .form-field {
+      display: grid;
+      gap: 8px;
+    }
+
+    .field-label {
+      color: var(--text);
+      font-size: calc(14px * var(--font-scale));
+      font-weight: 700;
+    }
+
+    .select-input {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 14px 16px;
+      font-size: calc(16px * var(--font-scale));
+      color: var(--text);
+      background: #fff;
+    }
+
+    .select-input:focus {
+      outline: 2px solid rgba(74, 103, 255, 0.18);
+      border-color: var(--brand);
+    }
+
+    .filter-grid,
+    .detail-list {
+      display: grid;
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .tag-grid,
+    .identity-grid,
+    .summary-grid,
+    .detail-stats {
+      display: grid;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .tag-grid,
+    .detail-stats {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .identity-grid,
+    .summary-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .option-chip,
+    .identity-option,
+    .segment-btn,
+    .filter-chip {
+      border: 1px solid var(--line);
+      background: #fff;
+      border-radius: 16px;
+      padding: 12px 10px;
+      font-size: calc(14px * var(--font-scale));
+      font-weight: 700;
+      text-align: center;
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .option-chip.active,
+    .identity-option.active,
+    .segment-btn.active,
+    .filter-chip.active {
+      border-color: var(--brand);
+      background: var(--brand-soft);
+      color: var(--brand);
+    }
+
+    .segment-group,
+    .filter-chip-group,
+    .activity-tags {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .summary-item,
+    .detail-stat {
+      padding: 12px;
+      border-radius: 18px;
+      background: #f7f9fc;
+      border: 1px solid var(--line);
+      color: var(--muted);
+      font-size: calc(14px * var(--font-scale));
+    }
+
+    .summary-item strong,
+    .detail-stat strong {
+      display: block;
+      margin-top: 8px;
+      color: var(--text);
+      font-size: calc(20px * var(--font-scale));
+    }
+
+    .activity-meta {
+      display: grid;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .activity-actions {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      margin-top: 14px;
+    }
+
+    .modal-title-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .helper-text {
+      margin-top: 8px;
+      font-size: calc(13px * var(--font-scale));
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .detail-line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 12px;
+      border-radius: 16px;
+      background: #f7f9fc;
+      border: 1px solid var(--line);
+      font-size: calc(14px * var(--font-scale));
+    }
+
+    .detail-trigger {
+      cursor: pointer;
+    }
+
+    @media (max-width: 360px) {
+      .name-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .stats {
+        grid-template-columns: 1fr;
+      }
+
+      .activity-actions,
+      .tag-grid,
+      .identity-grid,
+      .summary-grid,
+      .detail-stats {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="toast" id="toast"></div>
+  <main class="app-shell">
+    <section class="hero">
+      <h1>创美社区<br>志愿者管理系统</h1>
+      <p>请先选择自己的身份，再进入活动管理、报名和签到流程。</p>
+      <div class="hero-actions">
+        <button class="font-btn" id="openRoleModalBtn" type="button">选择身份</button>
+      </div>
+      <div class="font-controls">
+        <span class="font-title">字体</span>
+        <div class="font-group">
+          <button class="font-btn" data-font-size="small" type="button">小</button>
+          <button class="font-btn active" data-font-size="medium" type="button">中</button>
+          <button class="font-btn" data-font-size="large" type="button">大</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="section active" id="section-activities">
+      <div class="card">
+        <div class="section-head-inline">
+          <h2>活动列表</h2>
+          <div class="section-side-info">
+            <div class="info-value" id="activitySummaryCount">0 场</div>
+            <div class="info-date" id="activitySummaryHint">可直接报名或签到</div>
+          </div>
+        </div>
+        <p class="subtle">活动支持按议题、项目和发起人筛选，首页可以直接去报名，也可以直接进入签到。</p>
+        <div class="toolbar-actions">
+          <button class="button" id="createActivityBtn" type="button">创建活动</button>
+          <button class="button secondary" id="editActivityBtn" type="button">编辑当前活动</button>
+        </div>
+      </div>
+      <div class="card">
+        <h3>筛选活动</h3>
+        <div class="filter-grid">
+          <label class="form-field">
+            <span class="field-label">项目</span>
+            <select class="select-input" id="activityProjectFilter"></select>
+          </label>
+          <label class="form-field">
+            <span class="field-label">发起人</span>
+            <select class="select-input" id="activitySponsorFilter"></select>
+          </label>
+          <div class="form-field">
+            <span class="field-label">议题</span>
+            <div class="filter-chip-group" id="activityTopicFilters"></div>
+          </div>
+        </div>
+      </div>
+      <div class="activity-list" id="activityList"></div>
+    </section>
+
+    <section class="section" id="section-checkin">
+      <div class="card">
+        <div class="section-head-inline">
+          <h2>活动签到</h2>
+          <div class="section-side-info">
+            <div class="info-value" id="checkinActivityName">-</div>
+            <div class="info-date" id="checkinActivityDate">-</div>
+          </div>
+        </div>
+        <p class="subtle">现在不再要求拍照，选择姓名、选择身份并勾选确认后就能完成签到。</p>
+        <div class="summary-grid" id="checkinActivityStats"></div>
+        <div class="button-row">
+          <button class="button secondary" id="openRegistrationFromCheckinBtn" type="button">本场补报名</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-head-inline">
+          <h3>选择姓名与身份</h3>
+          <div class="section-side-info">
+            <div class="info-value" id="nameSectionStatus">-</div>
+            <div class="info-date">已报名 / 已签到</div>
+          </div>
+        </div>
+        <p class="subtle">名单里没有的人，可以现场补录；新增姓名会自动加入本场报名名单。</p>
+        <div class="identity-grid" id="identityOptions"></div>
+        <div class="name-grid" id="nameGrid"></div>
+        <div class="custom-name-box">
+          <div class="check-title">补录姓名并报名</div>
+          <div class="check-desc" id="customNameHint">现场出现名单外的参与者时，可直接补录姓名并继续签到。</div>
+          <div class="inline-form">
+            <input class="text-input" id="customNameInput" type="text" maxlength="12" placeholder="输入姓名，例如：周敏">
+            <button class="button secondary compact" id="addCustomNameBtn" type="button">添加并报名</button>
+          </div>
+        </div>
+        <label class="check-card">
+          <input id="confirmCheck" type="checkbox" disabled>
+          <div>
+            <div class="check-title">我已确认本场签到</div>
+            <div class="check-desc">不需要拍照，也不需要手写签名。</div>
+          </div>
+        </label>
+        <div class="button-row">
+          <button class="button success" id="signInBtn" type="button" disabled>完成签到</button>
+          <button class="button secondary" id="resetBtn" type="button">重新开始</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="section-wall">
+      <div class="card">
+        <h2>签到墙</h2>
+        <p class="subtle">本场活动参与情况</p>
+      </div>
+      <div class="wall-list" id="wallList"></div>
+      <div class="card">
+        <h2>导出中心</h2>
+        <p class="subtle">支持导出 Excel 表格和直接下载签到墙名单。</p>
+        <div class="button-row">
+          <button class="button" id="exportCsvBtn" type="button">导出 Excel 签到单</button>
+          <button class="button secondary" id="printWallBtn" type="button">下载签到墙</button>
+        </div>
+      </div>
+      <div class="export-list" id="exportSummary"></div>
+    </section>
+
+    <section class="section" id="section-ranking">
+      <div class="card">
+        <div class="section-head-inline">
+          <h2>积分榜单</h2>
+          <div class="section-side-info">
+            <div class="info-value">点击姓名</div>
+            <div class="info-date">查看个人参与数据</div>
+          </div>
+        </div>
+        <div class="segment-group" id="rankingTypeSwitch">
+          <button class="segment-btn active" data-ranking-type="volunteer" type="button">志愿者榜</button>
+          <button class="segment-btn" data-ranking-type="attendee" type="button">参与者榜</button>
+        </div>
+      </div>
+      <div class="ranking-list" id="rankingList"></div>
+      <div class="card">
+        <h2>积分兑换商城</h2>
+        <p class="subtle">积分商城按志愿者和参与者分成两类。</p>
+      </div>
+      <div class="card">
+        <h3>志愿者商城</h3>
+        <div class="mall-list" id="volunteerMallList"></div>
+      </div>
+      <div class="card">
+        <h3>参与者商城</h3>
+        <div class="mall-list" id="attendeeMallList"></div>
+      </div>
+    </section>
+  </main>
+
+  <div class="modal-backdrop" id="activityModal">
+    <div class="modal-sheet">
+      <div class="modal-title-row">
+        <h2 id="activityModalTitle">创建活动</h2>
+        <span class="label" id="activityPermissionHint">当前可编辑</span>
+      </div>
+      <form id="activityForm">
+        <div class="form-grid">
+          <label class="form-field">
+            <span class="field-label">活动主题</span>
+            <input class="text-input" id="activityThemeInput" type="text" maxlength="30" placeholder="例如：端午手作活动">
+          </label>
+          <label class="form-field">
+            <span class="field-label">活动日期</span>
+            <input class="text-input" id="activityDateInput" type="date">
+          </label>
+          <label class="form-field">
+            <span class="field-label">发起人</span>
+            <select class="select-input" id="activitySponsorInput"></select>
+          </label>
+          <label class="form-field">
+            <span class="field-label">项目</span>
+            <select class="select-input" id="activityProjectInput"></select>
+          </label>
+          <div class="form-field">
+            <span class="field-label">议题（多选）</span>
+            <div class="tag-grid" id="activityTopicsGroup"></div>
+          </div>
+          <label class="form-field">
+            <span class="field-label">报名人数</span>
+            <input class="text-input" id="activityQuotaInput" type="number" min="1" step="1" placeholder="例如：30">
+          </label>
+          <label class="form-field">
+            <span class="field-label">志愿者积分</span>
+            <input class="text-input" id="activityVolunteerPointInput" type="number" min="0" step="1" placeholder="例如：12">
+          </label>
+          <label class="form-field">
+            <span class="field-label">参与者积分</span>
+            <input class="text-input" id="activityAttendeePointInput" type="number" min="0" step="1" placeholder="例如：8">
+          </label>
+          <label class="form-field">
+            <span class="field-label">预设报名姓名</span>
+            <textarea class="text-input" id="activityParticipantsInput" rows="4" placeholder="输入报名姓名，多个姓名可用换行、逗号或空格分隔"></textarea>
+          </label>
+        </div>
+        <div class="button-row">
+          <button class="button" id="saveActivityBtn" type="submit">保存活动</button>
+          <button class="button secondary" id="closeActivityModalBtn" type="button">取消</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="roleModal">
+    <div class="modal-sheet">
+      <div class="modal-title-row">
+        <h2>设置身份权限</h2>
+        <span class="label">本地登录</span>
+      </div>
+      <form id="roleForm">
+        <div class="form-grid">
+          <label class="form-field">
+            <span class="field-label">姓名</span>
+            <input class="text-input" id="loginNameInput" type="text" maxlength="20" placeholder="例如：林路">
+          </label>
+          <div class="form-field">
+            <span class="field-label">管理权限</span>
+            <div class="identity-grid" id="roleTypeOptions">
+              <button class="identity-option active" data-role-type="community" type="button">创美社区</button>
+              <button class="identity-option" data-role-type="initiator" type="button">活动发起人</button>
+            </div>
+          </div>
+          <label class="form-field" id="roleSponsorField">
+            <span class="field-label">所属发起人</span>
+            <select class="select-input" id="roleSponsorSelect"></select>
+          </label>
+        </div>
+        <div class="button-row">
+          <button class="button" id="saveRoleBtn" type="submit">保存身份</button>
+          <button class="button secondary" id="closeRoleModalBtn" type="button">取消</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="registrationModal">
+    <div class="modal-sheet">
+      <div class="modal-title-row">
+        <h2 id="registrationModalTitle">活动报名</h2>
+        <span class="label" id="registrationModalMeta">当前活动</span>
+      </div>
+      <p class="helper-text">点击姓名可快速报名，也可以输入新姓名后直接补报名。</p>
+      <div class="name-grid" id="registrationList"></div>
+      <div class="custom-name-box">
+        <div class="check-title">新增报名姓名</div>
+        <div class="inline-form">
+          <input class="text-input" id="registrationCustomNameInput" type="text" maxlength="12" placeholder="输入姓名，例如：周敏">
+          <button class="button secondary compact" id="saveRegistrationBtn" type="button">确认报名</button>
+        </div>
+      </div>
+      <div class="button-row">
+        <button class="button secondary" id="closeRegistrationModalBtn" type="button">关闭</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="personDetailModal">
+    <div class="modal-sheet">
+      <div class="modal-title-row">
+        <h2 id="personDetailModalTitle">个人参与详情</h2>
+        <span class="label">历史数据</span>
+      </div>
+      <div id="personDetailBody"></div>
+      <div class="button-row">
+        <button class="button secondary" id="closePersonDetailModalBtn" type="button">关闭</button>
+      </div>
+    </div>
+  </div>
+
+  <nav class="tabbar">
+    <button class="tab-btn active" data-target="activities" type="button">活动</button>
+    <button class="tab-btn" data-target="checkin" type="button">签到</button>
+    <button class="tab-btn" data-target="wall" type="button">签到墙</button>
+    <button class="tab-btn" data-target="ranking" type="button">榜单</button>
+  </nav>
+
+  <script>
+    const APP_STORAGE_KEY = "cm-volunteer-app-data";
+    const SPONSOR_OPTIONS = ["创美社区", "和悦养老", "第一居委会", "第二居委会", "第三居委会"];
+    const PROJECT_OPTIONS = ["乐智社", "大手拉小手", "家门口的自然", "第三人生空间", "四叶草图书馆", "堆堆乐", "喵星守护者"];
+    const TOPIC_OPTIONS = ["老龄友好", "残障友好", "儿童友好", "女性友好", "跨代际融合", "环境友好", "动物友好", "社区友好"];
+    const IDENTITY_OPTIONS = [
+      { value: "volunteer", label: "志愿者" },
+      { value: "attendee", label: "参与者" }
+    ];
+    const MALL_ITEMS = {
+      volunteer: [
+        { name: "志愿者感谢礼包", points: 800 },
+        { name: "社区午餐券", points: 1200 }
+      ],
+      attendee: [
+        { name: "鸡蛋 10 枚", points: 600 },
+        { name: "健康讲座优先席", points: 900 }
+      ]
+    };
+
+    function buildDefaultPeople() {
+      return [
+        { id: 1, name: "李四", attendeePoints: 180, attendeeAttendCount: 18 },
+        { id: 2, name: "张三", attendeePoints: 160, attendeeAttendCount: 16 },
+        { id: 3, name: "王二", attendeePoints: 140, attendeeAttendCount: 14 },
+        { id: 4, name: "赵敏", attendeePoints: 120, attendeeAttendCount: 12 },
+        { id: 5, name: "陈建国", attendeePoints: 100, attendeeAttendCount: 10 },
+        { id: 6, name: "孙丽华", attendeePoints: 80, attendeeAttendCount: 8 },
+        { id: 7, name: "娜娜", attendeePoints: 0, attendeeAttendCount: 0 },
+        { id: 8, name: "大白", attendeePoints: 0, attendeeAttendCount: 0 },
+        { id: 9, name: "Jenny", attendeePoints: 0, attendeeAttendCount: 0 },
+        { id: 10, name: "AK", attendeePoints: 0, attendeeAttendCount: 0 },
+        { id: 11, name: "杨逸舟", attendeePoints: 0, attendeeAttendCount: 0 },
+        { id: 12, name: "陈昕", attendeePoints: 0, attendeeAttendCount: 0 },
+        { id: 13, name: "戴诗禾", attendeePoints: 0, attendeeAttendCount: 0 },
+        { id: 14, name: "金莹", attendeePoints: 0, attendeeAttendCount: 0 },
+        { id: 15, name: "玉米", attendeePoints: 0, attendeeAttendCount: 0 }
+      ].map((item) => ({
+        volunteerPoints: 0,
+        volunteerAttendCount: 0,
+        isCustom: false,
+        ...item
+      }));
+    }
+
+    function buildDefaultActivities() {
+      return [
+        {
+          id: 1,
+          name: "创美社区 志愿者管道乐队",
+          date: "2026-05-25",
+          sponsor: "创美社区",
+          project: "乐智社",
+          topics: ["老龄友好", "跨代际融合", "社区友好"],
+          quota: 12,
+          participantIds: [7, 8, 9, 10, 11, 12, 13, 14, 15],
+          volunteerPoint: 12,
+          attendeePoint: 8
+        },
+        {
+          id: 2,
+          name: "创美社区 端午手作活动",
+          date: "2026-05-28",
+          sponsor: "和悦养老",
+          project: "大手拉小手",
+          topics: ["儿童友好", "跨代际融合", "社区友好"],
+          quota: 10,
+          participantIds: [1, 2, 3, 4, 5, 6],
+          volunteerPoint: 10,
+          attendeePoint: 6
+        },
+        {
+          id: 3,
+          name: "创美社区 健康讲座",
+          date: "2026-06-06",
+          sponsor: "第一居委会",
+          project: "第三人生空间",
+          topics: ["老龄友好", "女性友好"],
+          quota: 8,
+          participantIds: [1, 2, 3, 4, 5, 6],
+          volunteerPoint: 8,
+          attendeePoint: 5
+        }
+      ];
+    }
+
+    function buildDefaultRegistrations(activities) {
+      return activities.flatMap((activity) => {
+        return activity.participantIds.map((personId) => ({
+          id: Number(String(activity.id) + String(personId).padStart(3, "0")),
+          activityId: activity.id,
+          personId,
+          registerTime: new Date().toISOString(),
+          registerSource: "预设名单",
+          status: "registered"
+        }));
+      });
+    }
+
+    function getDefaultAppData() {
+      const activities = buildDefaultActivities();
+      return {
+        currentUser: null,
+        selectedActivityId: 1,
+        selectedIdentityType: "attendee",
+        selectedRankingType: "volunteer",
+        filters: { project: "", sponsor: "", topic: "" },
+        activities,
+        people: buildDefaultPeople(),
+        registrations: buildDefaultRegistrations(activities),
+        records: []
+      };
+    }
+
+    function normalizePeople(rawPeople) {
+      return rawPeople.map((item) => ({
+        id: Number(item.id),
+        name: item.name || "未命名",
+        volunteerPoints: Number(item.volunteerPoints || 0),
+        attendeePoints: Number(item.attendeePoints ?? item.totalPoints ?? 0),
+        volunteerAttendCount: Number(item.volunteerAttendCount || 0),
+        attendeeAttendCount: Number(item.attendeeAttendCount ?? item.attendCount ?? 0),
+        isCustom: Boolean(item.isCustom)
+      }));
+    }
+
+    function normalizeActivities(rawActivities) {
+      return rawActivities.map((item) => ({
+        id: Number(item.id),
+        name: item.name || "未命名活动",
+        date: item.date || "2026-05-25",
+        sponsor: SPONSOR_OPTIONS.includes(item.sponsor) ? item.sponsor : SPONSOR_OPTIONS[0],
+        project: PROJECT_OPTIONS.includes(item.project) ? item.project : PROJECT_OPTIONS[0],
+        topics: Array.isArray(item.topics) && item.topics.length
+          ? item.topics.filter((topic) => TOPIC_OPTIONS.includes(topic))
+          : [TOPIC_OPTIONS[0]],
+        quota: Math.max(Number(item.quota) || 0, 1),
+        participantIds: Array.isArray(item.participantIds) ? item.participantIds.map(Number).filter(Boolean) : [],
+        volunteerPoint: Number(item.volunteerPoint ?? item.baseVolunteerPoint ?? item.basePoint ?? 10),
+        attendeePoint: Number(item.attendeePoint ?? item.baseAttendeePoint ?? Math.max((Number(item.basePoint) || 10) - 2, 0))
+      }));
+    }
+
+    function normalizeRegistrations(rawRegistrations) {
+      return rawRegistrations.map((item) => ({
+        id: Number(item.id) || Date.now(),
+        activityId: Number(item.activityId),
+        personId: Number(item.personId ?? item.elderId),
+        registerTime: item.registerTime || new Date().toISOString(),
+        registerSource: item.registerSource || "活动页",
+        status: item.status || "registered"
+      }));
+    }
+
+    function normalizeRecords(rawRecords) {
+      return rawRecords.map((item) => ({
+        id: Number(item.id) || Date.now(),
+        activityId: Number(item.activityId),
+        personId: Number(item.personId ?? item.elderId),
+        date: item.date || "2026-05-25",
+        time: item.time || "00:00",
+        identityType: item.identityType === "volunteer" ? "volunteer" : "attendee",
+        points: Number(item.points || 0)
+      }));
+    }
+
+    function normalizeAppData(raw) {
+      const defaults = getDefaultAppData();
+      const source = raw && typeof raw === "object" ? raw : defaults;
+      const activities = normalizeActivities(Array.isArray(source.activities) && source.activities.length ? source.activities : defaults.activities);
+      const people = normalizePeople(Array.isArray(source.people) && source.people.length ? source.people : (Array.isArray(source.elders) && source.elders.length ? source.elders : defaults.people));
+      const registrations = normalizeRegistrations(Array.isArray(source.registrations) && source.registrations.length ? source.registrations : defaults.registrations)
+        .filter((item) => activities.some((activity) => activity.id === item.activityId) && people.some((person) => person.id === item.personId));
+      const records = normalizeRecords(Array.isArray(source.records) ? source.records : [])
+        .filter((item) => activities.some((activity) => activity.id === item.activityId) && people.some((person) => person.id === item.personId));
+
+      activities.forEach((activity) => {
+        const mergedIds = new Set(activity.participantIds);
+        registrations.forEach((registration) => {
+          if (registration.activityId === activity.id && registration.status === "registered") {
+            mergedIds.add(registration.personId);
+          }
+        });
+        records.forEach((record) => {
+          if (record.activityId === activity.id) {
+            mergedIds.add(record.personId);
+          }
+        });
+        activity.participantIds = Array.from(mergedIds);
+        activity.quota = Math.max(activity.quota, activity.participantIds.length || 1);
+      });
+
+      return {
+        currentUser: source.currentUser && source.currentUser.name
+          ? {
+              name: source.currentUser.name,
+              roleType: source.currentUser.roleType === "initiator" ? "initiator" : "community",
+              sponsorName: SPONSOR_OPTIONS.includes(source.currentUser.sponsorName) ? source.currentUser.sponsorName : SPONSOR_OPTIONS[0]
+            }
+          : null,
+        selectedActivityId: activities.some((activity) => activity.id === source.selectedActivityId)
+          ? source.selectedActivityId
+          : activities[0].id,
+        selectedIdentityType: source.selectedIdentityType === "volunteer" ? "volunteer" : "attendee",
+        selectedRankingType: source.selectedRankingType === "attendee" ? "attendee" : "volunteer",
+        filters: {
+          project: PROJECT_OPTIONS.includes(source.filters && source.filters.project) ? source.filters.project : "",
+          sponsor: SPONSOR_OPTIONS.includes(source.filters && source.filters.sponsor) ? source.filters.sponsor : "",
+          topic: TOPIC_OPTIONS.includes(source.filters && source.filters.topic) ? source.filters.topic : ""
+        },
+        activities,
+        people,
+        registrations,
+        records
+      };
+    }
+
+    function loadPersistedAppData() {
+      try {
+        const raw = localStorage.getItem(APP_STORAGE_KEY);
+        return normalizeAppData(raw ? JSON.parse(raw) : null);
+      } catch (error) {
+        return normalizeAppData(null);
+      }
+    }
+
+    const persistedAppData = loadPersistedAppData();
+
+    const state = {
+      currentUser: persistedAppData.currentUser,
+      selectedActivityId: persistedAppData.selectedActivityId,
+      selectedPersonId: null,
+      selectedIdentityType: persistedAppData.selectedIdentityType,
+      selectedRankingType: persistedAppData.selectedRankingType,
+      editingActivityId: null,
+      registrationActivityId: null,
+      registrationSelectedPersonId: null,
+      detailPersonId: null,
+      roleDraftType: persistedAppData.currentUser ? persistedAppData.currentUser.roleType : "community",
+      fontSize: "medium",
+      toastTimer: null,
+      today: "2026-05-25",
+      filters: { ...persistedAppData.filters },
+      activities: persistedAppData.activities,
+      people: persistedAppData.people,
+      registrations: persistedAppData.registrations,
+      records: persistedAppData.records
+    };
+
+    const elements = {
+      toast: document.getElementById("toast"),
+      openRoleModalBtn: document.getElementById("openRoleModalBtn"),
+      activitySummaryCount: document.getElementById("activitySummaryCount"),
+      activitySummaryHint: document.getElementById("activitySummaryHint"),
+      activityList: document.getElementById("activityList"),
+      createActivityBtn: document.getElementById("createActivityBtn"),
+      editActivityBtn: document.getElementById("editActivityBtn"),
+      activityProjectFilter: document.getElementById("activityProjectFilter"),
+      activitySponsorFilter: document.getElementById("activitySponsorFilter"),
+      activityTopicFilters: document.getElementById("activityTopicFilters"),
+      checkinActivityName: document.getElementById("checkinActivityName"),
+      checkinActivityDate: document.getElementById("checkinActivityDate"),
+      checkinActivityStats: document.getElementById("checkinActivityStats"),
+      openRegistrationFromCheckinBtn: document.getElementById("openRegistrationFromCheckinBtn"),
+      identityOptions: document.getElementById("identityOptions"),
+      nameGrid: document.getElementById("nameGrid"),
+      nameSectionStatus: document.getElementById("nameSectionStatus"),
+      customNameInput: document.getElementById("customNameInput"),
+      customNameHint: document.getElementById("customNameHint"),
+      addCustomNameBtn: document.getElementById("addCustomNameBtn"),
+      confirmCheck: document.getElementById("confirmCheck"),
+      signInBtn: document.getElementById("signInBtn"),
+      resetBtn: document.getElementById("resetBtn"),
+      wallList: document.getElementById("wallList"),
+      exportSummary: document.getElementById("exportSummary"),
+      exportCsvBtn: document.getElementById("exportCsvBtn"),
+      printWallBtn: document.getElementById("printWallBtn"),
+      rankingTypeSwitch: document.getElementById("rankingTypeSwitch"),
+      rankingList: document.getElementById("rankingList"),
+      volunteerMallList: document.getElementById("volunteerMallList"),
+      attendeeMallList: document.getElementById("attendeeMallList"),
+      activityModal: document.getElementById("activityModal"),
+      activityModalTitle: document.getElementById("activityModalTitle"),
+      activityPermissionHint: document.getElementById("activityPermissionHint"),
+      activityForm: document.getElementById("activityForm"),
+      activityThemeInput: document.getElementById("activityThemeInput"),
+      activityDateInput: document.getElementById("activityDateInput"),
+      activitySponsorInput: document.getElementById("activitySponsorInput"),
+      activityProjectInput: document.getElementById("activityProjectInput"),
+      activityTopicsGroup: document.getElementById("activityTopicsGroup"),
+      activityQuotaInput: document.getElementById("activityQuotaInput"),
+      activityVolunteerPointInput: document.getElementById("activityVolunteerPointInput"),
+      activityAttendeePointInput: document.getElementById("activityAttendeePointInput"),
+      activityParticipantsInput: document.getElementById("activityParticipantsInput"),
+      closeActivityModalBtn: document.getElementById("closeActivityModalBtn"),
+      roleModal: document.getElementById("roleModal"),
+      roleForm: document.getElementById("roleForm"),
+      loginNameInput: document.getElementById("loginNameInput"),
+      roleTypeOptions: document.getElementById("roleTypeOptions"),
+      roleSponsorField: document.getElementById("roleSponsorField"),
+      roleSponsorSelect: document.getElementById("roleSponsorSelect"),
+      saveRoleBtn: document.getElementById("saveRoleBtn"),
+      closeRoleModalBtn: document.getElementById("closeRoleModalBtn"),
+      registrationModal: document.getElementById("registrationModal"),
+      registrationModalTitle: document.getElementById("registrationModalTitle"),
+      registrationModalMeta: document.getElementById("registrationModalMeta"),
+      registrationList: document.getElementById("registrationList"),
+      registrationCustomNameInput: document.getElementById("registrationCustomNameInput"),
+      saveRegistrationBtn: document.getElementById("saveRegistrationBtn"),
+      closeRegistrationModalBtn: document.getElementById("closeRegistrationModalBtn"),
+      personDetailModal: document.getElementById("personDetailModal"),
+      personDetailModalTitle: document.getElementById("personDetailModalTitle"),
+      personDetailBody: document.getElementById("personDetailBody"),
+      closePersonDetailModalBtn: document.getElementById("closePersonDetailModalBtn"),
+      tabButtons: Array.from(document.querySelectorAll(".tab-btn")),
+      sections: Array.from(document.querySelectorAll(".section")),
+      fontButtons: Array.from(document.querySelectorAll("[data-font-size]"))
+    };
+
+    function savePersistedAppData() {
+      try {
+        localStorage.setItem(APP_STORAGE_KEY, JSON.stringify({
+          currentUser: state.currentUser,
+          selectedActivityId: state.selectedActivityId,
+          selectedIdentityType: state.selectedIdentityType,
+          selectedRankingType: state.selectedRankingType,
+          filters: state.filters,
+          activities: state.activities,
+          people: state.people,
+          registrations: state.registrations,
+          records: state.records
+        }));
+      } catch (error) {
+      }
+    }
+
+    function applyFontSize(size) {
+      const scales = { small: 0.96, medium: 1.08, large: 1.22 };
+      const finalSize = scales[size] ? size : "medium";
+      state.fontSize = finalSize;
+      document.documentElement.style.setProperty("--font-scale", scales[finalSize]);
+      elements.fontButtons.forEach((button) => {
+        button.classList.toggle("active", button.dataset.fontSize === finalSize);
+      });
+      try {
+        localStorage.setItem("cm-font-size", finalSize);
+      } catch (error) {
+      }
+    }
+
+    function showToast(message) {
+      clearTimeout(state.toastTimer);
+      elements.toast.textContent = message;
+      elements.toast.classList.add("show");
+      state.toastTimer = setTimeout(() => {
+        elements.toast.classList.remove("show");
+      }, 2200);
+    }
+
+    function switchTab(target) {
+      elements.tabButtons.forEach((button) => {
+        button.classList.toggle("active", button.dataset.target === target);
+      });
+      elements.sections.forEach((section) => {
+        section.classList.toggle("active", section.id === "section-" + target);
+      });
+    }
+
+    function getCurrentActivity() {
+      return state.activities.find((item) => item.id === state.selectedActivityId);
+    }
+
+    function getPerson(personId) {
+      return state.people.find((item) => item.id === personId);
+    }
+
+    function getTotalPoints(person) {
+      return Number(person.volunteerPoints || 0) + Number(person.attendeePoints || 0);
+    }
+
+    function getCurrentRoleLabel() {
+      return state.currentUser && state.currentUser.roleType === "initiator" ? "活动发起人" : "创美社区";
+    }
+
+    function canEditActivity(activity) {
+      if (!state.currentUser || !activity) {
+        return false;
+      }
+      if (state.currentUser.roleType === "community") {
+        return true;
+      }
+      return activity.sponsor === state.currentUser.sponsorName;
+    }
+
+    function populateSelect(select, options, allLabel) {
+      const rows = allLabel ? [`<option value="">${allLabel}</option>`] : [];
+      options.forEach((item) => {
+        rows.push(`<option value="${item}">${item}</option>`);
+      });
+      select.innerHTML = rows.join("");
+    }
+
+    function renderMultiChoice(container, values, selectedValues) {
+      container.innerHTML = values.map((value) => {
+        const active = selectedValues.includes(value) ? "active" : "";
+        return `<button class="option-chip ${active}" data-choice-value="${value}" type="button">${value}</button>`;
+      }).join("");
+    }
+
+    function renderSingleChoice(container, values, currentValue, dataKey, className) {
+      container.innerHTML = values.map((item) => {
+        const active = currentValue === item.value ? "active" : "";
+        return `<button class="${className} ${active}" data-${dataKey}="${item.value}" type="button">${item.label}</button>`;
+      }).join("");
+    }
+
+    function parseParticipantNames(rawText) {
+      return Array.from(new Set(
+        rawText
+          .split(/[\n,，、\s]+/)
+          .map((item) => item.trim())
+          .filter(Boolean)
+      ));
+    }
+
+    function ensurePersonByName(name, isCustom) {
+      const existed = state.people.find((item) => item.name === name);
+      if (existed) {
+        return existed.id;
+      }
+      const newId = state.people.reduce((max, item) => Math.max(max, Number(item.id)), 0) + 1;
+      state.people.push({
+        id: newId,
+        name,
+        volunteerPoints: 0,
+        attendeePoints: 0,
+        volunteerAttendCount: 0,
+        attendeeAttendCount: 0,
+        isCustom: Boolean(isCustom)
+      });
+      return newId;
+    }
+
+    function getActivityRegistrations(activity) {
+      return state.registrations.filter((item) => item.activityId === activity.id && item.status === "registered");
+    }
+
+    function getActivityRegisteredPeople(activity) {
+      return getActivityRegistrations(activity)
+        .map((item) => getPerson(item.personId))
+        .filter(Boolean);
+    }
+
+    function hasRegistered(activityId, personId) {
+      return state.registrations.some((item) => item.activityId === activityId && item.personId === personId && item.status === "registered");
+    }
+
+    function hasSigned(activityId, personId) {
+      return state.records.some((item) => item.activityId === activityId && item.personId === personId);
+    }
+
+    function ensureRegistration(activityId, personId, source) {
+      const activity = state.activities.find((item) => item.id === activityId);
+      if (!activity) {
+        return;
+      }
+      if (!activity.participantIds.includes(personId)) {
+        activity.participantIds.push(personId);
+        activity.quota = Math.max(Number(activity.quota) || 0, activity.participantIds.length);
+      }
+      const existed = state.registrations.find((item) => item.activityId === activityId && item.personId === personId);
+      if (existed) {
+        existed.status = "registered";
+        existed.registerSource = source || existed.registerSource;
+        return existed;
+      }
+      const record = {
+        id: Date.now() + Math.floor(Math.random() * 1000),
+        activityId,
+        personId,
+        registerTime: new Date().toISOString(),
+        registerSource: source || "活动页",
+        status: "registered"
+      };
+      state.registrations.push(record);
+      return record;
+    }
+
+    function resetPending() {
+      state.selectedPersonId = null;
+      elements.customNameInput.value = "";
+      elements.confirmCheck.checked = false;
+      updateSignButtonState();
+    }
+
+    function updateSignButtonState() {
+      const canCheck = Boolean(state.selectedPersonId && state.selectedIdentityType);
+      elements.confirmCheck.disabled = !canCheck;
+      if (!canCheck) {
+        elements.confirmCheck.checked = false;
+      }
+      elements.signInBtn.disabled = !(canCheck && elements.confirmCheck.checked);
+    }
+
+    function renderRoleBar() {
+      const hint = state.currentUser
+        ? `${state.currentUser.name} · ${getCurrentRoleLabel()}`
+        : "请先设置身份";
+      elements.activitySummaryHint.textContent = hint;
+    }
+
+    function renderFilters() {
+      populateSelect(elements.activityProjectFilter, PROJECT_OPTIONS, "全部项目");
+      populateSelect(elements.activitySponsorFilter, SPONSOR_OPTIONS, "全部发起人");
+      elements.activityProjectFilter.value = state.filters.project;
+      elements.activitySponsorFilter.value = state.filters.sponsor;
+      elements.activityTopicFilters.innerHTML = TOPIC_OPTIONS.map((topic) => {
+        const active = state.filters.topic === topic ? "active" : "";
+        return `<button class="filter-chip ${active}" data-filter-topic="${topic}" type="button">${topic}</button>`;
+      }).join("");
+      elements.activityTopicFilters.querySelectorAll("[data-filter-topic]").forEach((button) => {
+        button.addEventListener("click", () => {
+          state.filters.topic = state.filters.topic === button.dataset.filterTopic ? "" : button.dataset.filterTopic;
+          renderActivities();
+          savePersistedAppData();
+        });
+      });
+    }
+
+    function getFilteredActivities() {
+      return state.activities.filter((activity) => {
+        const matchProject = !state.filters.project || activity.project === state.filters.project;
+        const matchSponsor = !state.filters.sponsor || activity.sponsor === state.filters.sponsor;
+        const matchTopic = !state.filters.topic || activity.topics.includes(state.filters.topic);
+        return matchProject && matchSponsor && matchTopic;
+      });
+    }
+
+    function renderActivities() {
+      renderFilters();
+      renderRoleBar();
+      const activities = getFilteredActivities();
+      elements.activitySummaryCount.textContent = `${activities.length} 场`;
+      if (!activities.length) {
+        elements.activityList.innerHTML = `<div class="card empty">当前筛选条件下没有活动。</div>`;
+        return;
+      }
+      elements.activityList.innerHTML = activities.map((activity) => {
+        const registeredCount = getActivityRegistrations(activity).length;
+        const signedCount = state.records.filter((item) => item.activityId === activity.id).length;
+        return `
+          <div class="card activity-item ${activity.id === state.selectedActivityId ? "active" : ""}" data-activity-id="${activity.id}">
+            <div class="activity-top">
+              <div>
+                <h3>${activity.name}</h3>
+                <div class="subtle">${activity.date} · 发起人：${activity.sponsor}</div>
+              </div>
+              <span class="label ${signedCount ? "ok" : ""}">${signedCount}/${Math.max(activity.quota, registeredCount)}</span>
+            </div>
+            <div class="activity-meta">
+              <div class="subtle">项目：${activity.project}</div>
+              <div class="subtle">报名人数：${registeredCount} / ${activity.quota}</div>
+              <div class="subtle">积分：志愿者 ${activity.volunteerPoint} · 参与者 ${activity.attendeePoint}</div>
+            </div>
+            <div class="activity-tags">
+              ${activity.topics.map((topic) => `<span class="label">${topic}</span>`).join("")}
+            </div>
+            <div class="activity-actions">
+              <button class="button compact" data-activity-action="register" data-activity-id="${activity.id}" type="button">去报名</button>
+              <button class="button secondary compact" data-activity-action="checkin" data-activity-id="${activity.id}" type="button">去签到</button>
+              <button class="button secondary compact" data-activity-action="edit" data-activity-id="${activity.id}" type="button" ${canEditActivity(activity) ? "" : "disabled"}>编辑</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+      elements.activityList.querySelectorAll("[data-activity-id]").forEach((card) => {
+        card.addEventListener("click", (event) => {
+          if (event.target.closest("button")) {
+            return;
+          }
+          state.selectedActivityId = Number(card.dataset.activityId);
+          resetPending();
+          renderAll();
+          showToast("已选中活动");
+        });
+      });
+      elements.activityList.querySelectorAll("[data-activity-action]").forEach((button) => {
+        button.addEventListener("click", () => {
+          const activityId = Number(button.dataset.activityId);
+          const action = button.dataset.activityAction;
+          state.selectedActivityId = activityId;
+          if (action === "register") {
+            openRegistrationModal(activityId);
+          }
+          if (action === "checkin") {
+            resetPending();
+            switchTab("checkin");
+            renderAll();
+          }
+          if (action === "edit") {
+            openActivityModal("edit", activityId);
+          }
+        });
+      });
+    }
+
+    function renderCheckinInfo() {
+      const activity = getCurrentActivity();
+      if (!activity) {
+        return;
+      }
+      const registrations = getActivityRegistrations(activity).length;
+      const signed = state.records.filter((item) => item.activityId === activity.id).length;
+      elements.checkinActivityName.textContent = activity.name;
+      elements.checkinActivityDate.textContent = `${activity.date} · ${activity.project}`;
+      elements.checkinActivityStats.innerHTML = `
+        <div class="summary-item">已报名<strong>${registrations}</strong></div>
+        <div class="summary-item">已签到<strong>${signed}</strong></div>
+      `;
+      elements.nameSectionStatus.textContent = `${registrations} / ${signed}`;
+    }
+
+    function renderIdentityOptions() {
+      renderSingleChoice(elements.identityOptions, IDENTITY_OPTIONS, state.selectedIdentityType, "identity", "identity-option");
+      elements.identityOptions.querySelectorAll("[data-identity]").forEach((button) => {
+        button.addEventListener("click", () => {
+          state.selectedIdentityType = button.dataset.identity;
+          renderIdentityOptions();
+          updateSignButtonState();
+        });
+      });
+    }
+
+    function getCheckinCandidates() {
+      const activity = getCurrentActivity();
+      if (!activity) {
+        return [];
+      }
+      const registered = getActivityRegisteredPeople(activity);
+      if (registered.length) {
+        return registered;
+      }
+      return activity.participantIds.map((personId) => getPerson(personId)).filter(Boolean);
+    }
+
+    function renderNames() {
+      const activity = getCurrentActivity();
+      const candidates = getCheckinCandidates();
+      if (!activity || !candidates.length) {
+        elements.nameGrid.innerHTML = `<div class="card empty" style="grid-column:1 / -1; margin:0;">本场还没有报名人员，请先补报名。</div>`;
+        return;
+      }
+      elements.nameGrid.innerHTML = candidates.map((person) => {
+        const signed = hasSigned(activity.id, person.id);
+        const selected = state.selectedPersonId === person.id;
+        return `<button class="name-btn ${signed ? "signed" : ""} ${selected ? "selected" : ""}" data-person-id="${person.id}" type="button">${person.name}</button>`;
+      }).join("");
+      elements.nameGrid.querySelectorAll("[data-person-id]").forEach((button) => {
+        button.addEventListener("click", () => {
+          const personId = Number(button.dataset.personId);
+          if (hasSigned(activity.id, personId)) {
+            showToast("这个人本场已经签到");
+            return;
+          }
+          state.selectedPersonId = personId;
+          renderNames();
+          updateSignButtonState();
+        });
+      });
+    }
+
+    function renderWall() {
+      const activity = getCurrentActivity();
+      if (!activity) {
+        elements.wallList.innerHTML = "";
+        return;
+      }
+      const records = state.records.filter((item) => item.activityId === activity.id).sort((a, b) => (a.time < b.time ? 1 : -1));
+      if (!records.length) {
+        elements.wallList.innerHTML = `<div class="card empty">本场还没有签到记录。先去活动列表报名，再进入签到。</div>`;
+        return;
+      }
+      elements.wallList.innerHTML = records.map((record) => {
+        const person = getPerson(record.personId);
+        return `
+          <div class="card">
+            <div class="wall-row">
+              <div class="wall-photo placeholder">${record.identityType === "volunteer" ? "志愿者" : "参与者"}</div>
+              <div style="flex:1">
+                <div class="wall-name">${person ? person.name : "未命名"}</div>
+                <div class="subtle">${record.date} · ${record.time}</div>
+              </div>
+              <div class="wall-side">
+                <span class="label ok">已签到</span>
+                <button class="mini-btn" data-undo-record-id="${record.id}" type="button">撤销签到</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+      elements.wallList.querySelectorAll("[data-undo-record-id]").forEach((button) => {
+        button.addEventListener("click", () => undoSignIn(Number(button.dataset.undoRecordId)));
+      });
+    }
+
+    function renderRanking() {
+      const scoreKey = state.selectedRankingType === "volunteer" ? "volunteerPoints" : "attendeePoints";
+      const countKey = state.selectedRankingType === "volunteer" ? "volunteerAttendCount" : "attendeeAttendCount";
+      elements.rankingTypeSwitch.querySelectorAll("[data-ranking-type]").forEach((button) => {
+        button.classList.toggle("active", button.dataset.rankingType === state.selectedRankingType);
+      });
+      const ranking = [...state.people].sort((a, b) => b[scoreKey] - a[scoreKey]).slice(0, 20);
+      elements.rankingList.innerHTML = ranking.map((person, index) => {
+        const medalClass = index === 0 ? "gold" : index === 1 ? "silver" : index === 2 ? "bronze" : "";
+        return `
+          <div class="card detail-trigger" data-detail-person-id="${person.id}">
+            <div class="ranking-row">
+              <div class="ranking-row" style="justify-content:flex-start">
+                <div class="medal ${medalClass}">${index + 1}</div>
+                <div>
+                  <div class="wall-name">${person.name}</div>
+                  <div class="subtle">${countKey === "volunteerAttendCount" ? "志愿服务" : "参与活动"} ${person[countKey]} 次</div>
+                </div>
+              </div>
+              <div style="text-align:right">
+                <div class="wall-name">${person[scoreKey]}</div>
+                <div class="subtle">当前积分</div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+      elements.rankingList.querySelectorAll("[data-detail-person-id]").forEach((card) => {
+        card.addEventListener("click", () => openPersonDetail(Number(card.dataset.detailPersonId)));
+      });
+    }
+
+    function renderMall() {
+      elements.volunteerMallList.innerHTML = MALL_ITEMS.volunteer.map((item) => {
+        return `<div class="card"><div class="mall-item"><div><div class="wall-name">${item.name}</div></div><span class="label">${item.points} 积分</span></div></div>`;
+      }).join("");
+      elements.attendeeMallList.innerHTML = MALL_ITEMS.attendee.map((item) => {
+        return `<div class="card"><div class="mall-item"><div><div class="wall-name">${item.name}</div></div><span class="label">${item.points} 积分</span></div></div>`;
+      }).join("");
+    }
+
+    function renderExportSummary() {
+      const activity = getCurrentActivity();
+      if (!activity) {
+        elements.exportSummary.innerHTML = "";
+        return;
+      }
+      elements.exportSummary.innerHTML = `
+        <div class="card">
+          <h3>${activity.name}</h3>
+          <p class="subtle">日期：${activity.date}</p>
+          <p class="subtle">发起人：${activity.sponsor}</p>
+          <p class="subtle">项目：${activity.project}</p>
+          <p class="subtle">已报名：${getActivityRegistrations(activity).length} 人 · 已签到：${state.records.filter((item) => item.activityId === activity.id).length} 人</p>
+        </div>
+      `;
+    }
+
+    function openActivityModal(mode, activityId) {
+      if (!state.currentUser) {
+        openRoleModal();
+        return;
+      }
+      const activity = state.activities.find((item) => item.id === (activityId || state.selectedActivityId));
+      if (mode === "edit" && !canEditActivity(activity)) {
+        showToast("当前身份没有编辑权限");
+        return;
+      }
+      state.editingActivityId = mode === "edit" && activity ? activity.id : null;
+      populateSelect(elements.activitySponsorInput, SPONSOR_OPTIONS);
+      populateSelect(elements.activityProjectInput, PROJECT_OPTIONS);
+      elements.activityModalTitle.textContent = mode === "edit" ? "修改活动" : "创建活动";
+      elements.activityPermissionHint.textContent = state.currentUser ? getCurrentRoleLabel() : "未设置身份";
+      if (mode === "edit" && activity) {
+        elements.activityThemeInput.value = activity.name.replace(/^创美社区\s*/, "");
+        elements.activityDateInput.value = activity.date;
+        elements.activitySponsorInput.value = activity.sponsor;
+        elements.activityProjectInput.value = activity.project;
+        elements.activityQuotaInput.value = activity.quota;
+        elements.activityVolunteerPointInput.value = activity.volunteerPoint;
+        elements.activityAttendeePointInput.value = activity.attendeePoint;
+        elements.activityParticipantsInput.value = activity.participantIds.map((personId) => {
+          const person = getPerson(personId);
+          return person ? person.name : "";
+        }).filter(Boolean).join("，");
+        renderMultiChoice(elements.activityTopicsGroup, TOPIC_OPTIONS, activity.topics);
+      } else {
+        elements.activityForm.reset();
+        elements.activityDateInput.value = state.today;
+        elements.activityQuotaInput.value = 10;
+        elements.activityVolunteerPointInput.value = 10;
+        elements.activityAttendeePointInput.value = 6;
+        elements.activitySponsorInput.value = state.currentUser.roleType === "initiator" ? state.currentUser.sponsorName : SPONSOR_OPTIONS[0];
+        elements.activityProjectInput.value = PROJECT_OPTIONS[0];
+        renderMultiChoice(elements.activityTopicsGroup, TOPIC_OPTIONS, [TOPIC_OPTIONS[0]]);
+      }
+      elements.activitySponsorInput.disabled = Boolean(state.currentUser && state.currentUser.roleType === "initiator");
+      bindTopicSelection(elements.activityTopicsGroup);
+      elements.activityModal.classList.add("show");
+    }
+
+    function closeActivityModal() {
+      state.editingActivityId = null;
+      elements.activityModal.classList.remove("show");
+    }
+
+    function getSelectedTopics() {
+      return Array.from(elements.activityTopicsGroup.querySelectorAll(".option-chip.active")).map((button) => button.dataset.choiceValue);
+    }
+
+    function bindTopicSelection(container) {
+      container.querySelectorAll("[data-choice-value]").forEach((button) => {
+        button.addEventListener("click", () => {
+          button.classList.toggle("active");
+        });
+      });
+    }
+
+    function saveActivity(event) {
+      event.preventDefault();
+      const theme = elements.activityThemeInput.value.trim();
+      const date = elements.activityDateInput.value;
+      const sponsor = elements.activitySponsorInput.value;
+      const project = elements.activityProjectInput.value;
+      const topics = getSelectedTopics();
+      const quota = Number(elements.activityQuotaInput.value);
+      const volunteerPoint = Number(elements.activityVolunteerPointInput.value);
+      const attendeePoint = Number(elements.activityAttendeePointInput.value);
+      const participantIds = parseParticipantNames(elements.activityParticipantsInput.value).map((name) => ensurePersonByName(name, true));
+      if (!theme || !date || !sponsor || !project || !topics.length || !quota) {
+        showToast("请把活动信息填写完整");
+        return;
+      }
+      const finalQuota = Math.max(quota, participantIds.length || 1);
+      const name = theme.startsWith("创美社区") ? theme : `创美社区 ${theme}`;
+      if (state.editingActivityId) {
+        const target = state.activities.find((item) => item.id === state.editingActivityId);
+        if (!target) {
+          return;
+        }
+        target.name = name;
+        target.date = date;
+        target.sponsor = sponsor;
+        target.project = project;
+        target.topics = topics;
+        target.quota = finalQuota;
+        target.volunteerPoint = Math.max(volunteerPoint, 0);
+        target.attendeePoint = Math.max(attendeePoint, 0);
+        target.participantIds = Array.from(new Set(participantIds));
+        target.participantIds.forEach((personId) => ensureRegistration(target.id, personId, "编辑活动"));
+        showToast("活动已修改");
+      } else {
+        const newId = state.activities.reduce((max, item) => Math.max(max, item.id), 0) + 1;
+        state.activities.push({
+          id: newId,
+          name,
+          date,
+          sponsor,
+          project,
+          topics,
+          quota: finalQuota,
+          participantIds: Array.from(new Set(participantIds)),
+          volunteerPoint: Math.max(volunteerPoint, 0),
+          attendeePoint: Math.max(attendeePoint, 0)
+        });
+        participantIds.forEach((personId) => ensureRegistration(newId, personId, "创建活动"));
+        state.selectedActivityId = newId;
+        showToast("活动已创建");
+      }
+      closeActivityModal();
+      renderAll();
+    }
+
+    function updateRoleTypeButtons() {
+      elements.roleTypeOptions.querySelectorAll("[data-role-type]").forEach((button) => {
+        button.classList.toggle("active", button.dataset.roleType === state.roleDraftType);
+      });
+      elements.roleSponsorField.style.display = state.roleDraftType === "initiator" ? "grid" : "none";
+    }
+
+    function openRoleModal() {
+      elements.loginNameInput.value = state.currentUser ? state.currentUser.name : "";
+      state.roleDraftType = state.currentUser ? state.currentUser.roleType : "community";
+      populateSelect(elements.roleSponsorSelect, SPONSOR_OPTIONS);
+      elements.roleSponsorSelect.value = state.currentUser ? state.currentUser.sponsorName : SPONSOR_OPTIONS[0];
+      updateRoleTypeButtons();
+      elements.roleModal.classList.add("show");
+    }
+
+    function closeRoleModal() {
+      if (!state.currentUser) {
+        return;
+      }
+      elements.roleModal.classList.remove("show");
+    }
+
+    function saveRole(event) {
+      event.preventDefault();
+      const name = elements.loginNameInput.value.trim();
+      if (!name) {
+        showToast("请先输入姓名");
+        return;
+      }
+      state.currentUser = {
+        name,
+        roleType: state.roleDraftType,
+        sponsorName: state.roleDraftType === "initiator" ? elements.roleSponsorSelect.value : SPONSOR_OPTIONS[0]
+      };
+      elements.roleModal.classList.remove("show");
+      renderAll();
+      showToast("身份已保存");
+    }
+
+    function openRegistrationModal(activityId) {
+      const activity = state.activities.find((item) => item.id === activityId);
+      if (!activity) {
+        return;
+      }
+      state.registrationActivityId = activity.id;
+      state.registrationSelectedPersonId = null;
+      elements.registrationCustomNameInput.value = "";
+      elements.registrationModalTitle.textContent = `${activity.name} 报名`;
+      elements.registrationModalMeta.textContent = `${activity.project} · ${activity.sponsor}`;
+      renderRegistrationList();
+      elements.registrationModal.classList.add("show");
+    }
+
+    function closeRegistrationModal() {
+      state.registrationActivityId = null;
+      state.registrationSelectedPersonId = null;
+      elements.registrationModal.classList.remove("show");
+    }
+
+    function renderRegistrationList() {
+      const activity = state.activities.find((item) => item.id === state.registrationActivityId);
+      if (!activity) {
+        elements.registrationList.innerHTML = "";
+        return;
+      }
+      const ids = Array.from(new Set([...activity.participantIds, ...state.people.slice(0, 12).map((person) => person.id)]));
+      elements.registrationList.innerHTML = ids.map((personId) => {
+        const person = getPerson(personId);
+        const active = state.registrationSelectedPersonId === personId ? "selected" : "";
+        const registered = hasRegistered(activity.id, personId) ? "signed" : "";
+        return person ? `<button class="name-btn ${active} ${registered}" data-registration-person-id="${person.id}" type="button">${person.name}</button>` : "";
+      }).join("");
+      elements.registrationList.querySelectorAll("[data-registration-person-id]").forEach((button) => {
+        button.addEventListener("click", () => {
+          state.registrationSelectedPersonId = Number(button.dataset.registrationPersonId);
+          renderRegistrationList();
+        });
+      });
+    }
+
+    function saveRegistration() {
+      const activity = state.activities.find((item) => item.id === state.registrationActivityId);
+      if (!activity) {
+        return;
+      }
+      let personId = state.registrationSelectedPersonId;
+      const customName = elements.registrationCustomNameInput.value.trim();
+      if (customName) {
+        personId = ensurePersonByName(customName, true);
+      }
+      if (!personId) {
+        showToast("请先选择姓名或输入新姓名");
+        return;
+      }
+      if (hasRegistered(activity.id, personId)) {
+        showToast("这个人已经报过名了");
+        return;
+      }
+      ensureRegistration(activity.id, personId, "活动页");
+      state.selectedActivityId = activity.id;
+      closeRegistrationModal();
+      renderAll();
+      showToast("报名成功");
+    }
+
+    function addCustomName() {
+      const activity = getCurrentActivity();
+      const name = elements.customNameInput.value.trim();
+      if (!activity || !name) {
+        showToast("请先输入姓名");
+        return;
+      }
+      const personId = ensurePersonByName(name, true);
+      ensureRegistration(activity.id, personId, "现场补录");
+      state.selectedPersonId = personId;
+      elements.customNameInput.value = "";
+      renderAll();
+      updateSignButtonState();
+      showToast("已补报名并选中姓名");
+    }
+
+    function addRecord() {
+      const activity = getCurrentActivity();
+      const person = getPerson(state.selectedPersonId);
+      if (!activity || !person || !elements.confirmCheck.checked) {
+        return;
+      }
+      if (hasSigned(activity.id, person.id)) {
+        showToast("这个人本场已经签到");
+        return;
+      }
+      ensureRegistration(activity.id, person.id, "签到补录");
+      const points = state.selectedIdentityType === "volunteer" ? activity.volunteerPoint : activity.attendeePoint;
+      state.records.push({
+        id: Date.now(),
+        activityId: activity.id,
+        personId: person.id,
+        date: activity.date,
+        time: new Date().toTimeString().slice(0, 5),
+        identityType: state.selectedIdentityType,
+        points
+      });
+      if (state.selectedIdentityType === "volunteer") {
+        person.volunteerPoints += points;
+        person.volunteerAttendCount += 1;
+      } else {
+        person.attendeePoints += points;
+        person.attendeeAttendCount += 1;
+      }
+      renderAll();
+      resetPending();
+      switchTab("wall");
+      showToast(`${person.name} 签到成功`);
+    }
+
+    function undoSignIn(recordId) {
+      const index = state.records.findIndex((item) => item.id === recordId);
+      if (index === -1) {
+        return;
+      }
+      const record = state.records[index];
+      const person = getPerson(record.personId);
+      state.records.splice(index, 1);
+      if (person) {
+        if (record.identityType === "volunteer") {
+          person.volunteerPoints = Math.max(0, person.volunteerPoints - record.points);
+          person.volunteerAttendCount = Math.max(0, person.volunteerAttendCount - 1);
+        } else {
+          person.attendeePoints = Math.max(0, person.attendeePoints - record.points);
+          person.attendeeAttendCount = Math.max(0, person.attendeeAttendCount - 1);
+        }
+      }
+      renderAll();
+      showToast("已撤销签到");
+    }
+
+    function openPersonDetail(personId) {
+      const person = getPerson(personId);
+      if (!person) {
+        return;
+      }
+      const personRecords = state.records.filter((item) => item.personId === personId);
+      const projectMap = {};
+      const topicMap = {};
+      personRecords.forEach((record) => {
+        const activity = state.activities.find((item) => item.id === record.activityId);
+        if (!activity) {
+          return;
+        }
+        projectMap[activity.project] = (projectMap[activity.project] || 0) + 1;
+        activity.topics.forEach((topic) => {
+          topicMap[topic] = (topicMap[topic] || 0) + 1;
+        });
+      });
+      const projectRows = Object.entries(projectMap).length
+        ? Object.entries(projectMap).map(([name, count]) => `<div class="detail-line"><span>${name}</span><span>${count} 次</span></div>`).join("")
+        : `<div class="detail-line"><span>暂无项目参与数据</span><span>-</span></div>`;
+      const topicRows = Object.entries(topicMap).length
+        ? Object.entries(topicMap).map(([name, count]) => `<div class="detail-line"><span>${name}</span><span>${count} 次</span></div>`).join("")
+        : `<div class="detail-line"><span>暂无议题覆盖数据</span><span>-</span></div>`;
+      const recentRows = personRecords.length
+        ? personRecords.slice().reverse().map((record) => {
+            const activity = state.activities.find((item) => item.id === record.activityId);
+            return activity ? `<div class="detail-line"><span>${activity.name}</span><span>${record.identityType === "volunteer" ? "志愿者" : "参与者"}</span></div>` : "";
+          }).join("")
+        : `<div class="detail-line"><span>暂无签到记录</span><span>-</span></div>`;
+      elements.personDetailModalTitle.textContent = `${person.name} 的参与详情`;
+      elements.personDetailBody.innerHTML = `
+        <div class="detail-stats">
+          <div class="detail-stat">志愿者积分<strong>${person.volunteerPoints}</strong></div>
+          <div class="detail-stat">参与者积分<strong>${person.attendeePoints}</strong></div>
+          <div class="detail-stat">志愿服务次数<strong>${person.volunteerAttendCount}</strong></div>
+          <div class="detail-stat">参与活动次数<strong>${person.attendeeAttendCount}</strong></div>
+        </div>
+        <div class="detail-list">
+          <h3>最近签到记录</h3>
+          ${recentRows}
+          <h3>项目参与次数</h3>
+          ${projectRows}
+          <h3>议题覆盖次数</h3>
+          ${topicRows}
+        </div>
+      `;
+      elements.personDetailModal.classList.add("show");
+    }
+
+    function closePersonDetailModal() {
+      elements.personDetailModal.classList.remove("show");
+    }
+
+    function exportCsv() {
+      const activity = getCurrentActivity();
+      if (!activity) {
+        return;
+      }
+      const records = state.records.filter((item) => item.activityId === activity.id);
+      if (!records.length) {
+        showToast("本场还没有可导出的签到记录");
+        return;
+      }
+      const header = ["活动名称", "活动日期", "发起人", "项目", "姓名", "是否报名", "签到身份", "签到时间", "本次积分"];
+      const rows = records.map((record) => {
+        const person = getPerson(record.personId);
+        return [
+          activity.name,
+          record.date,
+          activity.sponsor,
+          activity.project,
+          person ? person.name : "未命名",
+          hasRegistered(activity.id, record.personId) ? "已报名" : "未报名",
+          record.identityType === "volunteer" ? "志愿者" : "参与者",
+          record.time,
+          record.points
+        ];
+      });
+      const csv = [header, ...rows]
+        .map((row) => row.map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(","))
+        .join("\n");
+      const blob = new Blob(["\ufeff" + csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `${activity.name}-签到单.csv`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+      showToast("Excel 签到单已导出");
+    }
+
+    function drawRoundedRect(ctx, x, y, width, height, radius) {
+      const r = Math.min(radius, width / 2, height / 2);
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + width, y, x + width, y + height, r);
+      ctx.arcTo(x + width, y + height, x, y + height, r);
+      ctx.arcTo(x, y + height, x, y, r);
+      ctx.arcTo(x, y, x + width, y, r);
+      ctx.closePath();
+    }
+
+    function downloadWallSheet() {
+      const activity = getCurrentActivity();
+      if (!activity) {
+        return;
+      }
+      const records = state.records.filter((item) => item.activityId === activity.id);
+      if (!records.length) {
+        showToast("本场还没有签到墙内容");
+        return;
+      }
+      const canvasWidth = 1080;
+      const pagePadding = 56;
+      const cardGap = 28;
+      const titleCardHeight = 220;
+      const personCardHeight = 180;
+      const canvasHeight = pagePadding + titleCardHeight + cardGap + records.length * personCardHeight + (records.length - 1) * cardGap + pagePadding;
+      const canvas = document.createElement("canvas");
+      canvas.width = canvasWidth;
+      canvas.height = canvasHeight;
+      const ctx = canvas.getContext("2d");
+      ctx.fillStyle = "#edf5f8";
+      ctx.fillRect(0, 0, canvasWidth, canvasHeight);
+      ctx.fillStyle = "rgba(255, 255, 255, 0.94)";
+      drawRoundedRect(ctx, pagePadding, pagePadding, canvasWidth - pagePadding * 2, titleCardHeight, 42);
+      ctx.fill();
+      ctx.fillStyle = "#1f2a44";
+      ctx.font = 'bold 62px "PingFang SC", "Microsoft YaHei", sans-serif';
+      ctx.fillText("签到墙", pagePadding + 42, pagePadding + 86);
+      ctx.fillStyle = "#6d7892";
+      ctx.font = '42px "PingFang SC", "Microsoft YaHei", sans-serif';
+      ctx.fillText(activity.name, pagePadding + 42, pagePadding + 160);
+      records.forEach((record, index) => {
+        const person = getPerson(record.personId);
+        const top = pagePadding + titleCardHeight + cardGap + index * (personCardHeight + cardGap);
+        ctx.fillStyle = "rgba(255, 255, 255, 0.96)";
+        drawRoundedRect(ctx, pagePadding, top, canvasWidth - pagePadding * 2, personCardHeight, 36);
+        ctx.fill();
+        ctx.fillStyle = "#4a67ff";
+        drawRoundedRect(ctx, pagePadding + 36, top + 32, 180, 112, 28);
+        ctx.fill();
+        ctx.fillStyle = "#ffffff";
+        ctx.font = 'bold 34px "PingFang SC", "Microsoft YaHei", sans-serif';
+        ctx.fillText(record.identityType === "volunteer" ? "志愿者" : "参与者", pagePadding + 60, top + 98);
+        ctx.fillStyle = "#1f2a44";
+        ctx.font = 'bold 52px "PingFang SC", "Microsoft YaHei", sans-serif';
+        ctx.fillText(person ? person.name : "未命名", pagePadding + 250, top + 92);
+        ctx.fillStyle = "#6d7892";
+        ctx.font = '32px "PingFang SC", "Microsoft YaHei", sans-serif';
+        ctx.fillText(`${record.date} · ${record.time}`, pagePadding + 250, top + 138);
+      });
+      const url = canvas.toDataURL("image/png");
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `${activity.name}-签到墙.png`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      showToast("签到墙图片已下载");
+    }
+
+    function renderAll() {
+      renderActivities();
+      renderCheckinInfo();
+      renderIdentityOptions();
+      renderNames();
+      renderWall();
+      renderRanking();
+      renderMall();
+      renderExportSummary();
+      updateSignButtonState();
+      savePersistedAppData();
+    }
+
+    elements.tabButtons.forEach((button) => {
+      button.addEventListener("click", () => switchTab(button.dataset.target));
+    });
+
+    elements.fontButtons.forEach((button) => {
+      button.addEventListener("click", () => applyFontSize(button.dataset.fontSize));
+    });
+
+    elements.activityProjectFilter.addEventListener("change", () => {
+      state.filters.project = elements.activityProjectFilter.value;
+      renderActivities();
+      savePersistedAppData();
+    });
+
+    elements.activitySponsorFilter.addEventListener("change", () => {
+      state.filters.sponsor = elements.activitySponsorFilter.value;
+      renderActivities();
+      savePersistedAppData();
+    });
+
+    elements.confirmCheck.addEventListener("change", updateSignButtonState);
+    elements.addCustomNameBtn.addEventListener("click", addCustomName);
+    elements.customNameInput.addEventListener("keydown", (event) => {
+      if (event.key === "Enter") {
+        event.preventDefault();
+        addCustomName();
+      }
+    });
+    elements.signInBtn.addEventListener("click", addRecord);
+    elements.resetBtn.addEventListener("click", () => {
+      resetPending();
+      renderNames();
+      showToast("已清空本次签到步骤");
+    });
+    elements.createActivityBtn.addEventListener("click", () => openActivityModal("create"));
+    elements.editActivityBtn.addEventListener("click", () => openActivityModal("edit", state.selectedActivityId));
+    elements.openRoleModalBtn.addEventListener("click", openRoleModal);
+    elements.activityForm.addEventListener("submit", saveActivity);
+    elements.closeActivityModalBtn.addEventListener("click", closeActivityModal);
+    elements.activityModal.addEventListener("click", (event) => {
+      if (event.target === elements.activityModal) {
+        closeActivityModal();
+      }
+    });
+    elements.roleTypeOptions.querySelectorAll("[data-role-type]").forEach((button) => {
+      button.addEventListener("click", () => {
+        state.roleDraftType = button.dataset.roleType;
+        updateRoleTypeButtons();
+      });
+    });
+    elements.roleForm.addEventListener("submit", saveRole);
+    elements.closeRoleModalBtn.addEventListener("click", closeRoleModal);
+    elements.roleModal.addEventListener("click", (event) => {
+      if (event.target === elements.roleModal) {
+        closeRoleModal();
+      }
+    });
+    elements.saveRegistrationBtn.addEventListener("click", saveRegistration);
+    elements.closeRegistrationModalBtn.addEventListener("click", closeRegistrationModal);
+    elements.registrationModal.addEventListener("click", (event) => {
+      if (event.target === elements.registrationModal) {
+        closeRegistrationModal();
+      }
+    });
+    elements.openRegistrationFromCheckinBtn.addEventListener("click", () => {
+      const activity = getCurrentActivity();
+      if (activity) {
+        openRegistrationModal(activity.id);
+      }
+    });
+    elements.registrationCustomNameInput.addEventListener("keydown", (event) => {
+      if (event.key === "Enter") {
+        event.preventDefault();
+        saveRegistration();
+      }
+    });
+    elements.rankingTypeSwitch.querySelectorAll("[data-ranking-type]").forEach((button) => {
+      button.addEventListener("click", () => {
+        state.selectedRankingType = button.dataset.rankingType;
+        renderRanking();
+        savePersistedAppData();
+      });
+    });
+    elements.exportCsvBtn.addEventListener("click", exportCsv);
+    elements.printWallBtn.addEventListener("click", downloadWallSheet);
+    elements.closePersonDetailModalBtn.addEventListener("click", closePersonDetailModal);
+    elements.personDetailModal.addEventListener("click", (event) => {
+      if (event.target === elements.personDetailModal) {
+        closePersonDetailModal();
+      }
+    });
+
+    try {
+      const savedFontSize = localStorage.getItem("cm-font-size");
+      applyFontSize(savedFontSize || "medium");
+    } catch (error) {
+      applyFontSize("medium");
+    }
+
+    populateSelect(elements.roleSponsorSelect, SPONSOR_OPTIONS);
+    if (!state.currentUser) {
+      openRoleModal();
+    }
+    renderAll();
+  </script>
+</body>
+</html>
